@@ -3,11 +3,11 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <title>숫자 맞추기 게임</title>
+  <meta charset="UTF-8" />
+  <title>숫자 맞추기 게임 (숫자 직접 설정)</title>
   <style>
     body {
-      font-family: 'Arial', sans-serif;
+      font-family: Arial, sans-serif;
       background-color: #222;
       color: #fff;
       display: flex;
@@ -15,19 +15,17 @@
       align-items: center;
       justify-content: center;
       height: 100vh;
+      padding: 20px;
     }
-
     h1 {
       color: #00e6e6;
     }
-
     input[type="number"] {
       padding: 10px;
       font-size: 16px;
-      width: 150px;
-      margin-right: 10px;
+      width: 160px;
+      margin: 5px;
     }
-
     button {
       padding: 10px 20px;
       font-size: 16px;
@@ -36,13 +34,12 @@
       color: #000;
       cursor: pointer;
       border-radius: 4px;
+      margin: 5px;
     }
-
     #message {
       margin-top: 20px;
       font-size: 20px;
     }
-
     #attempts {
       margin-top: 10px;
       font-size: 14px;
@@ -52,19 +49,54 @@
 </head>
 <body>
   <h1>숫자 맞추기 게임</h1>
-  <p>1부터 100 사이의 숫자를 맞춰보세요!</p>
-  <input type="number" id="guess" placeholder="숫자 입력" min="1" max="100">
-  <button onclick="checkGuess()">확인</button>
-  <button onclick="resetGame()">다시하기</button>
 
-  <div id="message"></div>
-  <div id="attempts"></div>
+  <div id="setup-section">
+    <p>숫자를 설정하세요 (1 ~ 100)</p>
+    <input type="number" id="setNumber" placeholder="숫자 입력" min="1" max="100" />
+    <button onclick="startGame()">게임 시작</button>
+  </div>
+
+  <div id="guess-section" style="display:none;">
+    <p>설정된 숫자를 맞춰보세요!</p>
+    <input type="number" id="guess" placeholder="숫자 입력" min="1" max="100" />
+    <button onclick="checkGuess()">확인</button>
+    <button onclick="resetGame()">처음으로</button>
+    <div id="message"></div>
+    <div id="attempts"></div>
+  </div>
 
   <script>
-    let targetNumber = Math.floor(Math.random() * 100) + 1;
+    let targetNumber = null;
     let attempts = 0;
+
+    const setupSection = document.getElementById('setup-section');
+    const guessSection = document.getElementById('guess-section');
     const message = document.getElementById('message');
     const attemptsDisplay = document.getElementById('attempts');
+
+    function startGame() {
+      const input = document.getElementById('setNumber');
+      const num = Number(input.value);
+
+      if (!num || num < 1 || num > 100) {
+        alert('1부터 100 사이의 숫자를 입력해주세요!');
+        return;
+      }
+
+      targetNumber = num;
+      attempts = 0;
+      message.textContent = '';
+      attemptsDisplay.textContent = '';
+
+      // 화면 전환
+      setupSection.style.display = 'none';
+      guessSection.style.display = 'block';
+
+      // 입력 초기화 및 포커스
+      input.value = '';
+      document.getElementById('guess').value = '';
+      document.getElementById('guess').focus();
+    }
 
     function checkGuess() {
       const guessInput = document.getElementById('guess');
@@ -76,15 +108,16 @@
       }
 
       attempts++;
+
       if (guess === targetNumber) {
-        message.textContent = `🎉 정답입니다! ${attempts}번 만에 맞췄어요!`;
         message.style.color = '#00ff99';
+        message.textContent = `🎉 정답입니다! ${attempts}번 만에 맞췄어요!`;
       } else if (guess < targetNumber) {
-        message.textContent = '🔼 너무 낮아요!';
         message.style.color = '#ffcc00';
+        message.textContent = '🔼 너무 낮아요!';
       } else {
-        message.textContent = '🔽 너무 높아요!';
         message.style.color = '#ff6666';
+        message.textContent = '🔽 너무 높아요!';
       }
 
       attemptsDisplay.textContent = `시도 횟수: ${attempts}`;
@@ -93,11 +126,13 @@
     }
 
     function resetGame() {
-      targetNumber = Math.floor(Math.random() * 100) + 1;
+      targetNumber = null;
       attempts = 0;
       message.textContent = '';
       attemptsDisplay.textContent = '';
-      document.getElementById('guess').value = '';
+      setupSection.style.display = 'block';
+      guessSection.style.display = 'none';
+      document.getElementById('setNumber').focus();
     }
   </script>
 </body>
